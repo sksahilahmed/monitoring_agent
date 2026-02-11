@@ -1,0 +1,38 @@
+# ──────────────────────────────────────────────────────────────────────
+# Jira Cloud Integration
+# ──────────────────────────────────────────────────────────────────────
+
+# Set to false to disable Jira ticket creation globally
+enabled: true
+
+# Jira Cloud base URL
+base_url: https://your-domain.atlassian.net
+
+# Authentication (Basic Auth: email + API token)
+# Generate a token at: https://id.atlassian.com/manage-profile/security/api-tokens
+email: your-email@example.com
+api_token: YOUR_JIRA_API_TOKEN
+
+# Project settings
+project_key: OPS
+issue_type: Bug
+
+# Labels attached to every auto-created issue
+labels:
+  - alert-engine
+  - auto-created
+
+# Map alert severity → Jira priority name
+priority_map:
+  critical: Highest
+  major: High
+  minor: Medium
+  info: Low
+
+# JQL template to find an existing open issue for the same fingerprint.
+# The engine substitutes {project_key} and {fingerprint} at runtime.
+jql_open_filter: >-
+  project = "{project_key}"
+  AND labels = "alert-engine"
+  AND summary ~ "FP:{fingerprint}"
+  AND statusCategory != Done

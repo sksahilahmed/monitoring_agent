@@ -1,0 +1,52 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "job-monitoring-alert-engine"
+version = "0.1.0"
+description = "Config-driven Job Monitoring Alert Engine: ingest failures, suppress noise, route actionable alerts to Jira & Teams."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+authors = [{ name = "Alert Engine Team" }]
+
+dependencies = [
+    "pydantic>=2.5,<3",
+    "pydantic-settings>=2.1,<3",
+    "httpx>=0.27,<1",
+    "click>=8.1,<9",
+    "pyyaml>=6.0,<7",
+    "apscheduler>=3.10,<4",
+    "structlog>=24.1,<25",
+    "croniter>=2.0,<3",
+    "tenacity>=8.2,<9",
+    "python-dateutil>=2.9,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0,<9",
+    "pytest-asyncio>=0.23,<1",
+    "pytest-cov>=5.0,<6",
+    "ruff>=0.3,<1",
+    "freezegun>=1.4,<2",
+    "respx>=0.21,<1",
+]
+
+[project.scripts]
+alert-engine = "alert_engine.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/alert_engine"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]

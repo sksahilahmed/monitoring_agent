@@ -1,0 +1,24 @@
+# ──────────────────────────────────────────────────────────────────────
+# Microsoft Teams Incoming Webhook
+# ──────────────────────────────────────────────────────────────────────
+
+# Set to false to disable Teams notifications globally
+enabled: true
+
+# Channel routing – send alerts to different webhooks based on
+# severity and DAG pattern.
+channels:
+  - name: ops-critical
+    webhook_url: https://outlook.office.com/webhook/YOUR_WEBHOOK_URL_HERE
+    severity_filter:
+      - critical
+      - major
+    dag_pattern: ".*"
+
+  - name: bi-alerts
+    webhook_url: https://outlook.office.com/webhook/YOUR_BI_WEBHOOK_URL_HERE
+    severity_filter:
+      - minor
+      - major
+      - critical
+    dag_pattern: "^report_.*"

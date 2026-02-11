@@ -1,0 +1,26 @@
+# ──────────────────────────────────────────────────────────────────────
+# Airflow Adapter
+# ──────────────────────────────────────────────────────────────────────
+
+# Airflow REST API base URL (no trailing slash)
+base_url: http://airflow-webserver:8080
+
+# Basic-auth credentials (Airflow 2.x default admin)
+username: admin
+password: admin
+
+# Optional: only monitor DAGs whose id matches these regex patterns.
+# Leave empty to monitor ALL DAGs.
+dag_filter: []
+  # - "^etl_.*"
+  # - "^report_.*"
+
+# Which DAG run states count as failures
+status_filter:
+  - failed
+
+# How far back (in minutes) to look for new failed runs on each poll
+lookback_minutes: 30
+
+# Set to true in production with valid TLS
+verify_ssl: false

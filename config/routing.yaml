@@ -1,0 +1,38 @@
+# ──────────────────────────────────────────────────────────────────────
+# Routing – severity→action mapping & team ownership
+# ──────────────────────────────────────────────────────────────────────
+
+# Map severity level to action kind:
+#   suppress      – log only, no external action
+#   notify        – Teams notification only
+#   ticket        – Jira ticket only
+#   ticket+notify – Jira ticket AND Teams notification
+severity_actions:
+  info: suppress
+  minor: notify
+  major: ticket+notify
+  critical: ticket+notify
+
+# Team ownership mapping (first regex match wins)
+team_mappings:
+  - pattern: "^etl_customer.*"
+    team: data-engineering
+    runbook_url: https://wiki.example.com/runbooks/etl-customer
+
+  - pattern: "^etl_inventory.*"
+    team: data-engineering
+    runbook_url: https://wiki.example.com/runbooks/etl-inventory
+
+  - pattern: "^report_.*"
+    team: bi-team
+    runbook_url: https://wiki.example.com/runbooks/reports
+
+  - pattern: ".*"
+    team: platform-ops
+    runbook_url: ""
+
+# Map DAG id → environment (fallback key: "default")
+environment_map:
+  default: prod
+  # Override specific DAGs:
+  # staging_etl_test: staging

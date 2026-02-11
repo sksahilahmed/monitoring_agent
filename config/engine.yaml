@@ -1,0 +1,21 @@
+# ──────────────────────────────────────────────────────────────────────
+# Engine – global settings
+# ──────────────────────────────────────────────────────────────────────
+
+# How often to poll adapters (seconds)
+polling_interval_seconds: 60
+
+# Which adapters to enable (add "splunk", "dynatrace", etc. later)
+enabled_adapters:
+  - airflow
+
+# Which action plugins to enable
+enabled_actions:
+  - jira
+  - teams
+
+# Structured logging level: DEBUG | INFO | WARNING | ERROR
+log_level: INFO
+
+# SQLite database path (relative to working directory)
+db_path: data/alert_engine.db

@@ -1,0 +1,63 @@
+# ──────────────────────────────────────────────────────────────────────
+# Docker Compose – Local Demo Environment
+#
+# Services:
+#   1. airflow-webserver  – Airflow 2.x (webserver + scheduler + SQLite)
+#   2. alert-engine       – The monitoring alert engine
+#
+# Usage:
+#   docker compose up --build
+#   (Airflow UI: http://localhost:8080  admin/admin)
+# ──────────────────────────────────────────────────────────────────────
+
+version: "3.8"
+
+x-airflow-env: &airflow-env
+  AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+  AIRFLOW__CORE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+  AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+  AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+  AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth
+  AIRFLOW__WEBSERVER__EXPOSE_CONFIG: "true"
+  _AIRFLOW_DB_MIGRATE: "true"
+  _AIRFLOW_WWW_USER_CREATE: "true"
+  _AIRFLOW_WWW_USER_USERNAME: admin
+  _AIRFLOW_WWW_USER_PASSWORD: admin
+
+services:
+  # ── Airflow (standalone: webserver + scheduler in one container) ──
+  airflow-webserver:
+    image: apache/airflow:2.9.3-python3.11
+    environment:
+      <<: *airflow-env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - airflow-data:/opt/airflow
+    command: standalone
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  # ── Alert Engine ──────────────────────────────────────────────────
+  alert-engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      airflow-webserver:
+        condition: service_healthy
+    volumes:
+      - ./config:/app/config
+      - engine-data:/app/data
+    environment:
+      # Override Airflow URL to Docker service name
+      ALERT_ENGINE_LOG_LEVEL: INFO
+
+volumes:
+  airflow-data:
+  engine-data:

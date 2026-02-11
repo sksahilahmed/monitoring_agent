@@ -1,0 +1,51 @@
+# ──────────────────────────────────────────────────────────────────────
+# Suppression Rules
+# ──────────────────────────────────────────────────────────────────────
+
+# ── Maintenance Windows ─────────────────────────────────────────────
+# Events occurring inside a window are suppressed with a logged reason.
+maintenance_windows:
+  - name: weekend-batch-window
+    dag_pattern: ".*"
+    days:
+      - saturday
+      - sunday
+    start_time: "00:00"
+    end_time: "06:00"
+    timezone: UTC
+
+  - name: monthly-patching
+    dag_pattern: ".*"
+    days:
+      - tuesday
+    start_time: "02:00"
+    end_time: "04:00"
+    timezone: America/New_York
+
+# ── Known False Positives ───────────────────────────────────────────
+# Suppress events whose error message matches these patterns.
+false_positives:
+  - name: airflow-heartbeat-timeout
+    signature_pattern: "heartbeat.*timeout"
+    dag_pattern: ".*"
+
+  - name: sensor-poke-exceeded
+    signature_pattern: "Sensor timed out|poke.*exceeded"
+    dag_pattern: ".*sensor.*"
+
+  - name: staging-test-failures
+    signature_pattern: ".*"
+    dag_pattern: "^test_.*"
+
+# ── Frequency / Flapping Thresholds ─────────────────────────────────
+# If a fingerprint recurs more than max_occurrences within window_minutes,
+# suppress further alerts (prevents ticket storms).
+frequency_thresholds:
+  - name: default-flapping
+    max_occurrences: 5
+    window_minutes: 30
+    dag_pattern: ".*"
+
+# ── Auto-Recovery ────────────────────────────────────────────────────
+# Suppress events where the DAG/task eventually succeeded after retries.
+suppress_auto_recovered: true
